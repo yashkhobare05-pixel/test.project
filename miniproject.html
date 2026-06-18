@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shopping Cart Demo</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.cart-section{
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:30px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+.cart-section h2{
+    margin-bottom:15px;
+}
+
+.cart-item{
+    display:flex;
+    justify-content:space-between;
+    padding:10px 0;
+    border-bottom:1px solid #ddd;
+}
+
+.total{
+    margin-top:15px;
+    font-size:22px;
+    font-weight:bold;
+    color:green;
+}
+
+.product-container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.product-card{
+    background:#fff;
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    transition:0.3s;
+}
+
+.product-card:hover{
+    transform:translateY(-5px);
+}
+
+.product-card img{
+    width:100%;
+    height:200px;
+    object-fit:cover;
+}
+
+.product-info{
+    padding:15px;
+}
+
+.product-name{
+    font-size:18px;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+.price{
+    color:green;
+    font-size:20px;
+    margin-bottom:10px;
+}
+
+.description{
+    color:#666;
+    margin-bottom:10px;
+}
+
+.rating{
+    color:orange;
+    margin-bottom:10px;
+}
+
+.add-btn{
+    width:100%;
+    padding:10px;
+    border:none;
+    background:#007bff;
+    color:#fff;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.add-btn:hover{
+    background:#0056b3;
+}
+
+.empty-cart{
+    color:#777;
+}
+</style>
+</head>
+<body>
+
+<h1>🛒 Product Catalog</h1>
+
+<div class="cart-section">
+    <h2>Shopping Cart</h2>
+
+    <div id="cartItems">
+        <p class="empty-cart">No products added yet.</p>
+    </div>
+
+    <div class="total">
+        Total: $<span id="totalAmount">0</span>
+    </div>
+</div>
+
+<div class="product-container" id="productContainer"></div>
+
+<script>
+
+const products = [
+{
+    name:"Wireless Headphones",
+    image:"https://picsum.photos/300/200?random=1",
+    price:99,
+    description:"Premium noise-cancelling wireless headphones.",
+    rating:4.8
+},
+{
+    name:"Smart Watch",
+    image:"https://picsum.photos/300/200?random=2",
+    price:149,
+    description:"Track fitness and notifications.",
+    rating:4.5
+},
+{
+    name:"Gaming Mouse",
+    image:"https://picsum.photos/300/200?random=3",
+    price:49,
+    description:"RGB gaming mouse with high precision.",
+    rating:4.6
+},
+{
+    name:"Bluetooth Speaker",
+    image:"https://picsum.photos/300/200?random=4",
+    price:79,
+    description:"Portable speaker with deep bass.",
+    rating:4.4
+},
+{
+    name:"Mechanical Keyboard",
+    image:"https://picsum.photos/300/200?random=5",
+    price:89,
+    description:"RGB mechanical keyboard.",
+    rating:4.7
+},
+{
+    name:"4K Monitor",
+    image:"https://picsum.photos/300/200?random=6",
+    price:299,
+    description:"Ultra HD monitor for gaming.",
+    rating:4.9
+}
+];
+
+const productContainer = document.getElementById("productContainer");
+const cartItems = document.getElementById("cartItems");
+const totalAmount = document.getElementById("totalAmount");
+
+let cart = [];
+
+// Render Products
+function renderProducts() {
+
+    productContainer.innerHTML = products.map((product,index)=>`
+        <div class="product-card">
+            <img src="${product.image}" alt="${product.name}">
+            <div class="product-info">
+                <div class="product-name">${product.name}</div>
+                <div class="price">$${product.price}</div>
+                <div class="description">${product.description}</div>
+                <div class="rating">⭐ ${product.rating}/5</div>
+
+                <button class="add-btn"
+                    onclick="addToCart(${index})">
+                    Add To Cart
+                </button>
+            </div>
+        </div>
+    `).join("");
+}
+
+// Add Product To Cart
+function addToCart(index){
+
+    const selectedProduct = products[index];
+
+    const existingProduct = cart.find(
+        item => item.name === selectedProduct.name
+    );
+
+    if(existingProduct){
+        existingProduct.quantity++;
+    }else{
+        cart.push({
+            ...selectedProduct,
+            quantity:1
+        });
+    }
+
+    updateCart();
+}
+
+// Update Cart UI
+function updateCart(){
+
+    if(cart.length === 0){
+        cartItems.innerHTML =
+        `<p class="empty-cart">No products added yet.</p>`;
+        totalAmount.textContent = 0;
+        return;
+    }
+
+    let total = 0;
+
+    cartItems.innerHTML = cart.map(item => {
+
+        total += item.price * item.quantity;
+
+        return `
+        <div class="cart-item">
+            <div>
+                ${item.name}
+                (x${item.quantity})
+            </div>
+
+            <div>
+                $${item.price * item.quantity}
+            </div>
+        </div>
+        `;
+    }).join("");
+
+    totalAmount.textContent = total;
+}
+
+renderProducts();
+
+</script>
+
+</body>
+</html>
